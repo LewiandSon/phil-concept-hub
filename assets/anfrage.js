@@ -5,14 +5,14 @@
    jede weitere Person kostet `extra`. Kuchen und Catering pro Person.
    ========================================================= */
 const PRICING = {
-  room: {                                       // Grundpreis inkl. 15 Pers. + je weitere Person (netto)
-    am:      { base:480,  incl:15, extra:15 },   // Vormittag 09-14 (Halbtag, 5 h)
-    pm:      { base:480,  incl:15, extra:15 },   // Nachmittag 14-19 (Halbtag, 5 h)
-    full:    { base:780,  incl:15, extra:20 },   // Ganztag 09-18 (9 h)
-    evening: { base:480,  incl:15, extra:15 },   // Abend 18-22 (4 h)
-    dayeve:  { base:1050, incl:15, extra:25 }    // Tag + Abend 09-22 (13 h, Bundle)
+  room: {                                       // Raummiete + Getränkepauschale pro Person (netto), seit 11/2026
+    am:      { base:200, perHead:12 },           // Vormittag 09-14 (Halbtag, 5 h)
+    pm:      { base:200, perHead:12 },           // Nachmittag 14-19 (Halbtag, 5 h)
+    full:    { base:350, perHead:16 },           // Ganztag 09-18 (9 h)
+    evening: { base:200, perHead:12 },           // Abend 18-22 (4 h)
+    dayeve:  { base:450, perHead:20 }            // Tag + Abend 09-22 (13 h, Bundle)
   },
-  drinksValue: '6–15 €',                        // Marktwert der inkludierten Getränkeflat p. P. (nur Anzeige)
+  minPeople: 10,                                // Getränkepauschale wird ab mindestens 10 Personen abgerechnet
   addons: {
     cake:     { type:'perHead', amount:6 },     // pro Person
     catering: { type:'perHead', amount:16 }     // pro Person
@@ -31,13 +31,12 @@ function recalc(){
   const LBL = { am:['Vormittag','Morning'], pm:['Nachmittag','Afternoon'], full:['Ganztag','Full day'], evening:['Abend','Evening'], dayeve:['Tag + Abend','Day + evening'] };
   const roomLbl = (LBL[calcState.time] || LBL.am)[L?0:1];
   const R = PRICING.room[calcState.time] || PRICING.room.am;
-  const extraP = Math.max(0, n - R.incl);
+  const billed = Math.max(n, PRICING.minPeople);
 
-  let total = R.base + extraP*R.extra;
+  let total = R.base + billed*R.perHead;
   const lines = [];
-  lines.push(`<b>${L?'Raummiete':'Room'}</b> ${roomLbl} ${fmt(R.base)} € (${L?'inkl.':'incl.'} ${R.incl} ${L?'Pers.':'ppl'})`);
-  if(extraP) lines.push(`${L?'Weitere Personen':'Additional people'} ${extraP}×${R.extra} € = +${fmt(extraP*R.extra)} €`);
-  lines.push(`${L?'Kaffee & Getränke für':'Coffee & drinks for'} ${n} ${L?'Pers.':'ppl'} · <b>${L?'inklusive':'included'}</b> (${L?'sonst':'elsewhere'} ${PRICING.drinksValue} ${L?'p. P.':'p.p.'})`);
+  lines.push(`<b>${L?'Raummiete':'Room'}</b> ${roomLbl} ${fmt(R.base)} €`);
+  lines.push(`${L?'Getränkepauschale':'Drinks package'} ${billed}×${R.perHead} € = +${fmt(billed*R.perHead)} €` + (billed>n ? ` <small>(${L?'mind.':'min.'} ${PRICING.minPeople} ${L?'Pers.':'ppl'})</small>` : ''));
 
   if(calcState.cake){ const a=PRICING.addons.cake.amount*n; total+=a; lines.push(`${L?'Kuchen':'Cake'} ${n}×${PRICING.addons.cake.amount} € = +${fmt(a)} €`); }
   if(calcState.catering){ const a=PRICING.addons.catering.amount*n; total+=a; lines.push(`${L?'Catering':'Catering'} ${n}×${PRICING.addons.catering.amount} € = +${fmt(a)} €`); }
