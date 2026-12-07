@@ -8,7 +8,7 @@ const PRICING = {
   room: {                                       // Raummiete + Getränkepauschale pro Person (netto), seit 11/2026
     am:      { base:350, perHead:12 },           // Vormittag 09-14 (Halbtag, 5 h)
     pm:      { base:350, perHead:12 },           // Nachmittag 14-19 (Halbtag, 5 h)
-    full:    { base:450, perHead:16 },           // Ganztag 09-18 (9 h)
+    full:    { base:500, perHead:16 },           // Ganztag 09-18 (9 h)
     evening: { base:300, perHead:12 },           // Abend 18-22 (4 h)
     dayeve:  { base:600, perHead:20 }            // Tag + Abend 09-22 (13 h, Bundle)
   },
