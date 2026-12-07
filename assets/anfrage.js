@@ -21,7 +21,7 @@ const PRICING = {
 };
 
 /* ---- calculator state ---- */
-const calcState = { time:'am', people:20, alcohol:false, cake:false, catering:false };
+const calcState = { time:'am', people:20, roomOnly:false, alcohol:false, cake:false, catering:false };
 
 function fmt(n){ return n.toLocaleString('de-AT'); }
 
@@ -34,12 +34,14 @@ function recalc(){
   const R = PRICING.room[calcState.time] || PRICING.room.am;
   const billed = Math.max(n, PRICING.minPeople);
 
-  let total = R.base + billed*R.perHead;
+  const ro = calcState.roomOnly;               // Nur Raum: keine Getränkepauschale, kein Alkohol
+  let total = R.base + (ro ? 0 : billed*R.perHead);
   const lines = [];
   lines.push(`<b>${L?'Raummiete':'Room'}</b> ${roomLbl} ${fmt(R.base)} €`);
-  lines.push(`${L?'Getränkepauschale':'Drinks package'} ${billed}×${R.perHead} € = +${fmt(billed*R.perHead)} €` + (billed>n ? ` <small>(${L?'mind.':'min.'} ${PRICING.minPeople} ${L?'Pers.':'ppl'})</small>` : ''));
+  if(ro) lines.push(L?'Nur Raum, ohne Getränkepauschale':'Room only, no drinks package');
+  else lines.push(`${L?'Getränkepauschale':'Drinks package'} ${billed}×${R.perHead} € = +${fmt(billed*R.perHead)} €` + (billed>n ? ` <small>(${L?'mind.':'min.'} ${PRICING.minPeople} ${L?'Pers.':'ppl'})</small>` : ''));
 
-  const alkOk = calcState.time!=='am';   // Alkohol erst ab 17 Uhr
+  const alkOk = calcState.time!=='am' && !ro;   // Alkohol erst ab 17 Uhr, nicht bei Nur Raum
   const alkEl=document.getElementById('addonAlcohol'); if(alkEl) alkEl.style.display = alkOk ? '' : 'none';
   if(calcState.alcohol && alkOk){ const a=PRICING.addons.alcohol.amount*billed; total+=a; lines.push(`${L?'Mit Alkohol':'With alcohol'} ${billed}×${PRICING.addons.alcohol.amount} € = +${fmt(a)} €`); }
   if(calcState.cake){ const a=PRICING.addons.cake.amount*n; total+=a; lines.push(`${L?'Kuchen':'Cake'} ${n}×${PRICING.addons.cake.amount} € = +${fmt(a)} €`); }
@@ -82,7 +84,7 @@ document.getElementById('toStep2').addEventListener('click',()=>{
   const step2=document.getElementById('step2');
   step2.classList.remove('locked');
   // recap chip in step 2
-  const adds=[]; if(calcState.alcohol && calcState.time!=='am')adds.push(L?'mit Alkohol':'with alcohol'); if(calcState.cake)adds.push(L?'Kuchen':'Cake'); if(calcState.catering)adds.push(L?'Catering':'Catering');
+  const adds=[]; if(calcState.roomOnly)adds.push(L?'nur Raum, ohne Getränke':'room only, no drinks'); if(calcState.alcohol && calcState.time!=='am' && !calcState.roomOnly)adds.push(L?'mit Alkohol':'with alcohol'); if(calcState.cake)adds.push(L?'Kuchen':'Cake'); if(calcState.catering)adds.push(L?'Catering':'Catering');
   const recap=document.getElementById('recap');
   recap.innerHTML='<span><b>'+r.timeLbl+'</b> · '+calcState.people+' '+(L?'Personen':'people')+(adds.length?' · '+adds.join(', '):'')+'</span><span class="chip">ca. '+fmt(r.total)+' €</span>';
   recap.classList.add('show');
@@ -165,7 +167,7 @@ const W3F_KEY = "REPLACE_WITH_WEB3FORMS_ACCESS_KEY"; // kostenlos auf web3forms.
 document.getElementById('send').addEventListener('click',async ()=>{
   const lang=document.documentElement.lang; const g=id=>(document.getElementById(id).value||'').trim(); const L=lang==='de';
   const r=recalc();
-  const adds=[]; if(calcState.alcohol && calcState.time!=='am')adds.push(L?'mit Alkohol':'with alcohol'); if(calcState.cake)adds.push(L?'Kuchen':'Cake'); if(calcState.catering)adds.push(L?'Catering':'Catering');
+  const adds=[]; if(calcState.roomOnly)adds.push(L?'nur Raum, ohne Getränke':'room only, no drinks'); if(calcState.alcohol && calcState.time!=='am' && !calcState.roomOnly)adds.push(L?'mit Alkohol':'with alcohol'); if(calcState.cake)adds.push(L?'Kuchen':'Cake'); if(calcState.catering)adds.push(L?'Catering':'Catering');
 
   // --- light validation: name + valid email ---
   const nameEl=document.getElementById('n'), mailEl=document.getElementById('e');
