@@ -388,13 +388,13 @@ footer .about{font-size:0.95rem;color:var(--ink-3);max-width:38ch;}
 .equip-note{font-size:0.84rem;color:var(--ink-3);margin-top:14px;text-align:center;}
 
 /* ===== BESTUHLUNG / KAPAZITÄT ===== */
-.seatings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+.seatings{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px;}
 .seat{border:1px solid var(--line);background:var(--bg-2);border-radius:12px;padding:10px 10px;display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;}
 .seat svg{width:100%;max-width:86px;height:auto;}
 .seat .sn{font-family:'Vollkorn';font-size:1.35rem;color:var(--ink);line-height:1;}
 .seat .sn small{font-size:0.8rem;color:var(--ink-3);font-family:'Vollkorn';}
 .seat .sl{font-size:0.9rem;color:var(--ink-2);font-weight:500;}
-@media(max-width:900px){.seatings{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.seatings{grid-template-columns:repeat(2,1fr);}.seat:last-child{grid-column:1/-1;}}
 
 
 @media (max-width:960px){
